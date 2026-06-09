@@ -13,8 +13,14 @@ cp .dev.vars.example .dev.vars
 
 Fill in `.dev.vars`:
 
-- `TELEGRAM_BOT_TOKEN`
-- `TELEGRAM_WEBHOOK_SECRET_TOKEN`
+- `TELEGRAM_BOT_TOKEN` — from [@BotFather](https://t.me/BotFather)
+- `TELEGRAM_WEBHOOK_SECRET_TOKEN` — separate from the bot token; generate with:
+
+  ```bash
+  openssl rand -hex 32
+  ```
+
+  Telegram only allows `A-Z`, `a-z`, `0-9`, `_`, and `-`. Do not reuse `TELEGRAM_BOT_TOKEN` (it contains `:`).
 - `TELEGRAM_BOT_USERNAME` (optional)
 - `WORKER_PUBLIC_URL` (for `ship:webhook`)
 
