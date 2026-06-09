@@ -1,11 +1,6 @@
 import { createTelegramAdapter } from "@chat-adapter/telegram";
 import { createMemoryState } from "@chat-adapter/state-memory";
-import {
-  Chat,
-  type Message,
-  type MessageContext,
-  type Thread,
-} from "chat";
+import { Chat, type Message, type MessageContext, type Thread } from "chat";
 
 interface Env {
   readonly TELEGRAM_BOT_TOKEN: string;

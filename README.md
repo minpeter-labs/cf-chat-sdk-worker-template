@@ -16,13 +16,12 @@ Fill in `.dev.vars`:
 - `TELEGRAM_BOT_TOKEN`
 - `TELEGRAM_WEBHOOK_SECRET_TOKEN`
 - `TELEGRAM_BOT_USERNAME` (optional)
-- `WORKER_PUBLIC_URL` (for deploy)
+- `WORKER_PUBLIC_URL` (for `ship:webhook`)
 
-Set Worker secrets for production:
+Log in to Cloudflare once:
 
 ```bash
-wrangler secret put TELEGRAM_BOT_TOKEN
-wrangler secret put TELEGRAM_WEBHOOK_SECRET_TOKEN
+pnpm exec wrangler login
 ```
 
 ## Local dev
@@ -33,22 +32,27 @@ pnpm dev
 
 Runs `wrangler dev` and the Telegram poll relay in parallel.
 
-## Deploy
+## Ship (deploy)
 
 ```bash
-pnpm deploy
+pnpm ship
 ```
 
-Deploys the Worker, then registers the production Telegram webhook.
+Runs, in order:
 
-When switching back from local dev to production, run `pnpm deploy:webhook` (or `pnpm deploy`) because the relay deletes the Telegram webhook while polling.
+1. `wrangler secret bulk .dev.vars`
+2. `wrangler deploy`
+3. Telegram `setWebhook`
+
+When switching back from local dev to production, run `pnpm ship` (or `pnpm ship:webhook`) because the relay deletes the Telegram webhook while polling.
 
 ## Scripts
 
 | Script | Description |
 |--------|-------------|
 | `pnpm dev` | Local Worker + poll relay |
-| `pnpm deploy` | Deploy Worker + set prod webhook |
-| `pnpm deploy:worker` | `wrangler deploy` only |
-| `pnpm deploy:webhook` | `setWebhook` only |
+| `pnpm ship` | Secrets + deploy + prod webhook |
+| `pnpm ship:secrets` | `wrangler secret bulk .dev.vars` |
+| `pnpm ship:worker` | `wrangler deploy` only |
+| `pnpm ship:webhook` | `setWebhook` only |
 | `pnpm typecheck` | TypeScript check |
