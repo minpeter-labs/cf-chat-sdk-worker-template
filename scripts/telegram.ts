@@ -73,28 +73,34 @@ async function relay(): Promise<void> {
 
   let offset = 0;
   while (!abort.signal.aborted) {
-    const updates = (await telegramApi(
-      token,
-      "getUpdates",
-      { limit: 100, offset: offset || undefined, timeout: 30 },
-      abort.signal
-    )) as { readonly update_id: number }[];
+    try {
+      const updates = (await telegramApi(
+        token,
+        "getUpdates",
+        { limit: 100, offset: offset || undefined, timeout: 30 },
+        abort.signal
+      )) as { readonly update_id: number }[];
 
-    for (const update of updates) {
-      const response = await fetch(webhookUrl, {
-        body: JSON.stringify(update),
-        headers: {
-          "content-type": "application/json",
-          [SECRET_HEADER]: secret,
-        },
-        method: "POST",
-        signal: abort.signal,
-      });
-      if (response.ok) {
+      for (const update of updates) {
+        const response = await fetch(webhookUrl, {
+          body: JSON.stringify(update),
+          headers: {
+            "content-type": "application/json",
+            [SECRET_HEADER]: secret,
+          },
+          method: "POST",
+          signal: abort.signal,
+        });
+        if (!response.ok) {
+          console.error(`webhook ${response.status} (update ${update.update_id})`);
+        }
         offset = update.update_id + 1;
-      } else {
-        console.error(`webhook ${response.status}`);
       }
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") {
+        break;
+      }
+      throw error;
     }
   }
 }
